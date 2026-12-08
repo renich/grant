@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- **`HealthMonitor#start` avoids the main thread under `-Dpreview_mt`, and CI
+  runs the `-Dpreview_mt` health monitor specs (#184).** Under `-Dpreview_mt`
+  with multiple workers, `HealthMonitor#start` now schedules timer fibers onto
+  background `CRYSTAL-MT-*` worker threads in round-robin order instead of
+  landing on worker 0 (the main thread), falling back cleanly to `spawn` when
+  `CRYSTAL_WORKERS=1`. Added a `preview-mt-health-spec` job to
+  `.github/workflows/spec.yml` running `spec/grant/connection/health_recovery_spec.cr`
+  under `-Dpreview_mt` with `CRYSTAL_WORKERS=4`.
+
 ## 0.31.1 (2026-12-08)
 
 Grant 0.31.1 moves to Beryl 0.2.10 and Mica 0.10.2, the versions the coming
