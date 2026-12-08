@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+- **In-flight health probes cannot leave retired pools open, and lazy
+  re-registration stops its `PoolReaper` under spec (#185).** Added
+  `Grant::Adapter::Base#mark_retired!` and `#retired?`, marked retired adapters
+  inside `Grant::ConnectionRegistry`'s lock on `clear_all`, `remove_connection`,
+  and connection replacement (and moved `HealthMonitorRegistry.unregister` and
+  `.clear` inside the lock so concurrent replacements cannot race), and updated
+  `Grant::HealthMonitor` with a synchronized per-generation stop channel and
+  post-probe cleanup so an already-in-flight probe closes any pool it reopened
+  once `verify!` returns (even across an intervening `configure_database`),
+  while leaving live adapters untouched. Added deterministic in-flight probe
+  teardown specs and a `PoolReaper` sweep-counting spec for lazy
+  re-registration.
+
 ## 0.31.1 (2026-12-08)
 
 Grant 0.31.1 moves to Beryl 0.2.10 and Mica 0.10.2, the versions the coming
