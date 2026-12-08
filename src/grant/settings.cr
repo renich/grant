@@ -36,6 +36,26 @@ module Grant
     # turn it on while configuring a development environment.
     property? capture_statement_bind_values : Bool = false
 
+    # Whether `Grant::HealthMonitor` starts background health-probe fibers for
+    # newly registered connections. Set this to `false` during boot (for
+    # example in `config/initializers/grant.cr`) when the application runs
+    # against a local SQLite file or manages liveness checks outside Grant;
+    # on-demand `Grant::HealthMonitor#check_health_now`,
+    # `Grant::HealthMonitor#verify!`, and `Grant::ConnectionRegistry.verify!`
+    # still run, and opt-in `PoolReaper` sweeps are unaffected. Individual
+    # connections can also opt out via `health_check: false` on
+    # `Grant::ConnectionRegistry.establish_connection`.
+    @health_checks_enabled : Atomic(Bool) = Atomic(Bool).new(true)
+
+    def health_checks_enabled? : Bool
+      @health_checks_enabled.get
+    end
+
+    def health_checks_enabled=(enabled : Bool) : Bool
+      @health_checks_enabled.set(enabled)
+      enabled
+    end
+
     # Role name that `connected_to(role: ...)` treats as the writer. `:primary`,
     # the role of a model that never chose one, is an alias of it.
     getter writing_role : Symbol = :writing
